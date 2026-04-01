@@ -1,0 +1,31 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("posts"))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+    .slice(0, 5);
+---
+
+<BaseLayout title="MyBlog" description="个人博客首页">
+    <h1 class="mb-4 text-3xl font-bold">欢迎来到我的博客</h1>
+    <p class="mb-8 text-slate-600">记录技术、思考和生活。</p>
+
+    <section>
+        <h2 class="mb-4 text-xl font-semibold">最新文章</h2>
+        <ul class="space-y-3">
+            {
+                posts.map((post) => (
+                    <li class="rounded border border-slate-200 p-4">
+                        <a class="text-lg font-medium hover:underline" href={`/posts/${post.id}/`}>
+                            {post.data.title}
+                        </a>
+                        <p class="text-sm text-slate-500">{post.data.date.toISOString().slice(0, 10)}</p>
+                        <p class="mt-2 text-slate-700">{post.data.description}</p>
+                    </li>
+                ))
+            }
+        </ul>
+    </section>
+</BaseLayout>

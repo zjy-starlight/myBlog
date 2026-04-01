@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+    const posts = await getCollection("posts", ({ data }) => !data.draft);
+    return posts.map((post) => ({
+        params: { slug: post.id },
+        props: { post }
+    }));
+}
+
+type Props = {
+    post: CollectionEntry<"posts">;
+};
+
+const { post } = Astro.props as Props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={`${post.data.title} - MyBlog`} description={post.data.description}>
+    <article class="prose prose-slate max-w-none">
+        <h1>{post.data.title}</h1>
+        <p class="text-sm text-slate-500">{post.data.date.toISOString().slice(0, 10)}</p>
+        <Content />
+    </article>
+</BaseLayout>

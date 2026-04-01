@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = (await getCollection("posts"))
+    .filter((post) => !post.data.draft)
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+
+<BaseLayout title="文章列表 - MyBlog" description="博客文章列表">
+    <h1 class="mb-6 text-2xl font-bold">文章列表</h1>
+    <ul class="space-y-3">
+        {
+            posts.map((post) => (
+                <li class="rounded border border-slate-200 p-4">
+                    <a class="text-lg font-medium hover:underline" href={`/posts/${post.id}/`}>
+                        {post.data.title}
+                    </a>
+                    <p class="text-sm text-slate-500">{post.data.date.toISOString().slice(0, 10)}</p>
+                    <p class="mt-2 text-slate-700">{post.data.description}</p>
+                </li>
+            ))
+        }
+    </ul>
+</BaseLayout>
